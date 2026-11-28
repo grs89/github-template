@@ -33,10 +33,11 @@ jobs:
       - name: Detect Dockerfiles
         id: detect
         run: |
+          # shellcheck disable=SC2086
           if [ "${{ env.DOCKER_MATRIX_DISABLED }}" = "true" ]; then
             echo 'matrix={"include":[{"service":"."}]}' >> $GITHUB_OUTPUT
           else
-            SERVICES=$(find . -name "Dockerfile" -type f | xargs dirname | jq -R -s -c '{include: (split("\n") | map(select(. != "")) | map({service: .}))}')
+            SERVICES=$(find . -name "Dockerfile" -type f -print0 | xargs -0 dirname | jq -R -s -c '{include: (split("\n") | map(select(. != "")) | map({service: .}))}')
             if [ -z "$SERVICES" ] || [ "$SERVICES" = "[]" ]; then
               echo 'matrix={"include":[{"service":"."}]}' >> $GITHUB_OUTPUT
             else

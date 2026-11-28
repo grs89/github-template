@@ -72,6 +72,7 @@ jobs:
         id: detect
         working-directory: ${{ env.CONTEXT_DIR }}
         run: |
+          # shellcheck disable=SC2129
           echo "🔍 Detectando lenguaje del proyecto..."
           LANG="unknown"
           APP_VERSION="${{ github.run_number }}"

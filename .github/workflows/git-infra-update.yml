@@ -9,6 +9,7 @@ jobs:
     - uses: actions/checkout@v4
     - name: commit for image tag-argocd
       run: |
+        # shellcheck disable=SC2086
         mkdir -p ~/.ssh
         (echo "${DEPLOY_KEY}" | tr -d '\r'; echo "") > ~/.ssh/deploy_key
         chmod 600 ~/.ssh/deploy_key

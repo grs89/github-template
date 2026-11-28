@@ -8,8 +8,7 @@ jobs:
     if: inputs.DEPLOY_DISABLED != 'true' && inputs.DEPLOY_METHOD == 'kustomize'
     steps:
     - uses: actions/checkout@v4
-    - &id001
-      name: Configurar kubeconfig
+    - name: Configurar kubeconfig
       run: |
         umask 077
         mkdir -p ~/.kube
@@ -88,9 +87,14 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     - uses: azure/setup-helm@v4
-    - *id001
+    - name: Configurar kubeconfig
+      run: |
+        umask 077
+        mkdir -p ~/.kube
+        echo "$KUBE_CONFIG" | base64 -d > ~/.kube/config
     - name: k8s deploy helm
       run: |
+        # shellcheck disable=SC2086
         echo "🔍 Detectando Helm chart..."
         if [ -f "${HELM_CHART_PATH}/Chart.yaml" ]; then
           echo "📂 Chart encontrado en: ${HELM_CHART_PATH}"
@@ -155,7 +159,11 @@ jobs:
     if: inputs.DEPLOY_DISABLED != 'true' && inputs.DEPLOY_METHOD == 'manifest'
     steps:
     - uses: actions/checkout@v4
-    - *id001
+    - name: Configurar kubeconfig
+      run: |
+        umask 077
+        mkdir -p ~/.kube
+        echo "$KUBE_CONFIG" | base64 -d > ~/.kube/config
     - name: k8s deploy manifest
       run: |
         echo "🔍 Buscando manifiestos YAML en ${K8S_MANIFESTS_DIR}..."
@@ -171,9 +179,9 @@ jobs:
 
         echo "🏷️ Actualizando imagen en manifiestos..."
         if [ -n "$IMAGE_TAG" ]; then
-          for FILE in $(find "${K8S_MANIFESTS_DIR}" -maxdepth 1 -name "*.yaml" -o -name "*.yml"); do
+          while IFS= read -r FILE; do
             sed -i "s|image:.*${REPO_NAME}.*|image: ${REGISTRY}/${GITHUB_REPOSITORY}:${IMAGE_TAG}|g" "$FILE" 2>/dev/null || true
-          done
+          done < <(find "${K8S_MANIFESTS_DIR}" -maxdepth 1 \( -name "*.yaml" -o -name "*.yml" \))
         fi
 
         echo "🚀 Aplicando manifiestos..."

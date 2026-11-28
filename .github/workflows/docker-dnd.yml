@@ -29,6 +29,7 @@ jobs:
       - name: Detect Language
         id: detect
         run: |
+          # shellcheck disable=SC2086
           echo "repo_lc=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
           if [ -f "pom.xml" ]; then
             echo "language=java" >> $GITHUB_OUTPUT
@@ -78,6 +79,7 @@ jobs:
 
       - name: Build
         run: |
+          # shellcheck disable=SC2086
           docker buildx build \
             --tag ${OUT_TAGS} \
             --load \
@@ -87,6 +89,7 @@ jobs:
           OUT_TAGS: ${{ steps.meta.outputs.tags }}
       - name: Test image
         run: |
+          # shellcheck disable=SC2086
           docker run --rm ${OUT_TAGS} --version || true
 
         env:
@@ -122,6 +125,7 @@ jobs:
 
       - name: Push
         run: |
+          # shellcheck disable=SC2086
           docker buildx build \
             --tag ${OUT_TAGS} \
             --push \
