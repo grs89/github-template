@@ -1,0 +1,19 @@
+{
+  "scripts/ai_release_notes.py": 94,
+  "scripts/ai_remediation.py": 94,
+  "scripts/ai_test_generator.py": 91,
+  "scripts/build_pptx.py": 0,
+  "scripts/check_coverage.py": 0,
+  "scripts/convert_gitleaks.py": 85,
+  "scripts/export_metrics.py": 96,
+  "scripts/export_otel_traces.py": 94,
+  "scripts/generate_docs.py": 81,
+  "scripts/generate_example_files.py": 0,
+  "scripts/generate_report.py": 0,
+  "scripts/generate_sonar_properties.py": 0,
+  "scripts/migrate_gitlab_to_github.py": 0,
+  "scripts/post_pr_preview_comment.py": 0,
+  "scripts/sync_roadmap_milestones.py": 96,
+  "scripts/upload_defectdojo.py": 85,
+  "scripts/validate_templates.py": 0
+}

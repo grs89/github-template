@@ -1,0 +1,52 @@
+# =============================================================================
+# .checkov.yaml — Plantilla de configuración para Checkov (job checkov_scan)
+# =============================================================================
+# Cómo funciona:
+#   - El job ejecuta `checkov -d <carpeta> --output json --soft-fail` desde la raíz del repositorio y
+#     Checkov lee ahí su .checkov.yaml.
+#   - Copia este archivo como ".checkov.yaml" (sin ".example") y adáptalo.
+#   - Sin este archivo se aplican todos los checks de todos los frameworks.
+#
+# No fijes aquí `directory`, `output` ni `soft-fail`: el pipeline ya pasa -d y --output, y el job decide
+# por sí mismo qué hallazgos bloquean (SECURITY_FAIL_ON_FINDINGS).
+#
+# Referencia: https://www.checkov.io/2.Basics/CLI%20Command%20Reference.html
+# =============================================================================
+
+# Frameworks a analizar: all, terraform, dockerfile, kubernetes, helm, kustomize, ansible, github_actions...
+framework:
+  - all
+
+# Carpetas que no se analizan.
+skip-path:
+  - node_modules
+  - .terraform
+
+# Salida más corta: sin el bloque de código de cada hallazgo.
+compact: true
+
+# -----------------------------------------------------------------------------
+# AJUSTES FRECUENTES (descomenta y adapta)
+# -----------------------------------------------------------------------------
+# Checks que no aplican a tu proyecto. Anota siempre el motivo.
+# skip-check:
+#   - CKV_DOCKER_2    # HEALTHCHECK: lo hace el orquestador
+#   - CKV_K8S_21      # namespace por defecto: lo fija ArgoCD
+
+# Analizar solo estos checks (excluye al resto).
+# check:
+#   - CKV_AWS_18
+
+# Variables de Terraform para evaluar módulos.
+# var-file:
+#   - environments/dev.tfvars
+
+# No descargar módulos externos de Terraform (más rápido, menos cobertura).
+# download-external-modules: false
+
+# Línea base: ignora los hallazgos que ya existían y solo reporta los nuevos.
+# baseline: .checkov.baseline
+
+# Checks propios (carpeta con archivos .py o .yaml).
+# external-checks-dir:
+#   - .checkov/custom

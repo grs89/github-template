@@ -1,0 +1,147 @@
+# =============================================================================
+# sonar-project.properties — Plantilla de configuración para SonarQube
+# =============================================================================
+# Cómo funciona:
+#   - Si tu proyecto no tiene sonar-project.properties, el job sonarcube-scan_generic lo genera
+#     (con lo detectado y estos ejemplos comentados) y lo commitea en la raíz del repo la primera vez.
+#   - Si ya existe, se usa tal cual y nunca se sobrescribe.
+#   - Para ajustar: edita el archivo de tu repo (descomenta lo que necesites). Los parámetros -D del
+#     pipeline (clave, fuentes, tests, cobertura) tienen prioridad sobre el archivo.
+#   - También puedes copiar este archivo a la raíz como "sonar-project.properties" y adaptarlo.
+#
+# Referencia completa: https://docs.sonarsource.com/sonarqube/latest/analyzing-source-code/analysis-parameters/
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# IDENTIFICACIÓN DEL PROYECTO (obligatorio)
+# -----------------------------------------------------------------------------
+# Identificador único del proyecto en SonarQube.
+# Por defecto el template usa: ${CI_PROJECT_PATH_SLUG} o ${CI_PROJECT_NAME}
+sonar.projectKey=mi-proyecto
+
+# Nombre legible que aparece en la UI de SonarQube
+#sonar.projectName=Mi Proyecto
+
+# Versión del proyecto (puede leerla del package.json, pom.xml, etc.)
+#sonar.projectVersion=1.0
+
+
+# -----------------------------------------------------------------------------
+# FUENTES Y ESTRUCTURA
+# -----------------------------------------------------------------------------
+# Carpetas con código fuente a analizar (relativas a la raíz del proyecto)
+sonar.sources=.
+
+# Carpetas con código de tests (excluidas del análisis de producción)
+#sonar.tests=src/test,tests,__tests__
+
+# Exclusiones globales del análisis (archivos o patrones a ignorar)
+sonar.exclusions=\
+  **/node_modules/**,\
+  **/.venv/**,\
+  **/venv/**,\
+  **/dist/**,\
+  **/build/**,\
+  **/coverage/**,\
+  **/*.min.js,\
+  **/vendor/**,\
+  **/migrations/**,\
+  **/docker-compose.yml,\
+  **/package-lock.json,\
+  **/yarn.lock,\
+  **/pnpm-lock.yaml,\
+  **/tsconfig*.json
+
+# Exclusiones solo para el cálculo de coverage (no afectan el análisis SAST)
+#sonar.coverage.exclusions=**/tests/**,**/*_test.go,**/*.spec.ts,**/*.test.ts
+
+
+# -----------------------------------------------------------------------------
+# JAVA (Spring Boot / Maven / Gradle)
+# -----------------------------------------------------------------------------
+# Ruta a los .class compilados (requerido para proyectos Java)
+#sonar.java.binaries=target/classes
+#sonar.java.binaries=build/classes/java/main
+
+# Reporte de cobertura JaCoCo
+#sonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
+#sonar.coverage.jacoco.xmlReportPaths=build/reports/jacoco/test/jacocoTestReport.xml
+
+# Reportes JUnit
+#sonar.junit.reportPaths=target/surefire-reports,target/failsafe-reports
+
+
+# -----------------------------------------------------------------------------
+# JAVASCRIPT / TYPESCRIPT
+# -----------------------------------------------------------------------------
+# Reporte de cobertura LCOV (generado por Jest, Vitest, c8, etc.)
+#sonar.javascript.lcov.reportPaths=coverage/lcov.info
+
+# Patrones para identificar archivos de test en JS/TS
+#sonar.test.inclusions=**/*.spec.ts,**/*.test.ts,**/*.spec.js,**/*.test.js,**/*.spec.tsx,**/*.test.tsx
+
+
+# -----------------------------------------------------------------------------
+# PYTHON
+# -----------------------------------------------------------------------------
+# Reporte de cobertura XML (generado por pytest-cov o coverage.py)
+#sonar.python.coverage.reportPaths=coverage.xml
+
+# Versión del intérprete Python
+#sonar.python.version=3.11
+
+# Reportes xUnit (pytest con --junit-xml)
+#sonar.python.xunit.reportPath=junit.xml
+
+
+# -----------------------------------------------------------------------------
+# GO
+# -----------------------------------------------------------------------------
+# Reporte de cobertura (generado por go test -coverprofile=coverage.out)
+#sonar.go.coverage.reportPaths=coverage.out
+
+
+# -----------------------------------------------------------------------------
+# QUALITY GATE
+# -----------------------------------------------------------------------------
+# Esperar a que SonarQube evalúe el Quality Gate antes de terminar el job.
+# Si falla el Quality Gate, falla el job (controlar con SONAR_ALLOW_FAILURE).
+sonar.qualitygate.wait=true
+
+
+# -----------------------------------------------------------------------------
+# MONOREPO — MULTI-MÓDULO
+# -----------------------------------------------------------------------------
+# Si tienes múltiples servicios/apps en el mismo repo, define los módulos aquí.
+# El template auto-detecta monorepos, pero puedes forzar la configuración:
+#
+#sonar.modules=frontend,backend,shared
+#
+#frontend.sonar.projectName=Mi Proyecto - Frontend
+#frontend.sonar.projectBaseDir=frontend
+#frontend.sonar.sources=src
+#frontend.sonar.tests=src/__tests__
+#frontend.sonar.exclusions=**/*.spec.ts
+#
+#backend.sonar.projectName=Mi Proyecto - Backend
+#backend.sonar.projectBaseDir=backend
+#backend.sonar.sources=.
+#backend.sonar.tests=tests
+#backend.sonar.python.coverage.reportPaths=coverage.xml
+#
+#shared.sonar.projectName=Mi Proyecto - Shared
+#shared.sonar.projectBaseDir=shared
+#shared.sonar.sources=.
+
+
+# -----------------------------------------------------------------------------
+# VARIABLES CI/CD RELACIONADAS (configurar en GitLab Settings > CI/CD > Variables)
+# -----------------------------------------------------------------------------
+# SONAR_HOST_URL          URL de tu instancia SonarQube  (ej: https://sonar.empresa.com)
+# SONAR_TOKEN             Token de autenticación          (tipo: masked + protected)
+# SONAR_USE_PROJECT_PROPERTIES=false  Ignora el sonar-project.properties del repo (por defecto se usa)
+# SONAR_PROPS_COMMIT=false  No commitea el archivo generado (queda solo como artefacto del job)
+# GITLAB_TOKEN            Necesario para commitear el archivo generado (permiso write_repository)
+# SONAR_DISABLED=true     Deshabilita el job completamente
+# SONAR_ALLOW_FAILURE=true  Job falla pero no bloquea el pipeline
+# SONAR_PROJECT_KEY       Sobreescribe sonar.projectKey desde CI/CD Variables

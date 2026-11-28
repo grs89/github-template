@@ -1,0 +1,61 @@
+# =============================================================================
+# .gitleaks.toml — Plantilla de configuración para Gitleaks (job secret_detection)
+# =============================================================================
+# Cómo funciona:
+#   - El job ejecuta `gitleaks detect --source=.` dentro de la carpeta que escanea y Gitleaks lee ahí su
+#     .gitleaks.toml. En un monorepo cada servicio se escanea desde su propia carpeta: pon el archivo
+#     en la carpeta de cada servicio (un .gitleaks.toml de la raíz no llega a los pipelines de servicio).
+#   - Copia este archivo como ".gitleaks.toml" (sin ".example") y adáptalo.
+#   - Sin este archivo se usan las reglas por defecto de Gitleaks.
+#
+# Referencia: https://github.com/gitleaks/gitleaks#configuration
+# =============================================================================
+
+title = "Configuración de Gitleaks"
+
+# Conserva las reglas por defecto de Gitleaks y añade las tuyas debajo.
+[extend]
+useDefault = true
+
+# -----------------------------------------------------------------------------
+# FALSOS POSITIVOS CONOCIDOS
+# -----------------------------------------------------------------------------
+# Todo lo que coincida aquí deja de reportarse. Sé específico: una ruta o una regex demasiado amplia
+# esconde secretos reales.
+[[allowlists]]
+description = "Falsos positivos conocidos"
+
+# Rutas ignoradas (expresiones regulares sobre la ruta del archivo).
+paths = [
+  '''(^|/)node_modules/''',
+  '''(^|/)vendor/''',
+  '''(^|/)tests?/fixtures/''',
+  '''package-lock\.json$''',
+  '''\.lock$''',
+]
+
+# Valores ignorados (expresiones regulares sobre el secreto encontrado).
+regexes = [
+  '''EXAMPLE_[A-Z0-9_]+''',
+]
+
+# Commits ignorados (hash completo), p. ej. el que subió un secreto de prueba ya revocado.
+commits = [
+  # "0123456789abcdef0123456789abcdef01234567",
+]
+
+# Palabras que descartan un hallazgo si aparecen en él.
+stopwords = [
+  "changeme",
+  "your-api-key-here",
+]
+
+# -----------------------------------------------------------------------------
+# REGLA PROPIA (ejemplo)
+# -----------------------------------------------------------------------------
+# Para detectar un formato de secreto interno que las reglas por defecto no conocen.
+# [[rules]]
+# id          = "token-interno"
+# description = "Token interno de la empresa"
+# regex       = '''acme_[A-Za-z0-9]{32}'''
+# keywords    = ["acme_"]
