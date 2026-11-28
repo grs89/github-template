@@ -8,14 +8,14 @@ jobs:
     if: inputs.CANARY_DISABLED != 'true'
     steps:
     - uses: actions/checkout@v4
-    - &id001
-      name: Configurar kubeconfig
+    - name: Configurar kubeconfig
       run: |
         umask 077
         mkdir -p ~/.kube
         echo "$KUBE_CONFIG" | base64 -d > ~/.kube/config
     - name: canary deploy
       run: |
+        # shellcheck disable=SC2086
         echo "═══════════════════════════════════"
         echo "🐤 Canary Deploy"
         echo "  📦 Servicio:  ${REPO_NAME}"
@@ -89,7 +89,11 @@ jobs:
     - canary_deploy
     steps:
     - uses: actions/checkout@v4
-    - *id001
+    - name: Configurar kubeconfig
+      run: |
+        umask 077
+        mkdir -p ~/.kube
+        echo "$KUBE_CONFIG" | base64 -d > ~/.kube/config
     - name: canary verify
       run: |
         echo "🔍 Verificando canary por ${CANARY_VERIFY_TIMEOUT}s..."
@@ -156,9 +160,14 @@ jobs:
     - canary_verify
     steps:
     - uses: actions/checkout@v4
-    - *id001
+    - name: Configurar kubeconfig
+      run: |
+        umask 077
+        mkdir -p ~/.kube
+        echo "$KUBE_CONFIG" | base64 -d > ~/.kube/config
     - name: canary promote
       run: |
+        # shellcheck disable=SC2086
         echo "🚀 Promoviendo canary a producción..."
         kubectl set image deployment/${REPO_NAME} app=${REGISTRY}/${GITHUB_REPOSITORY}:${IMAGE_TAG:-latest} -n "${K8S_NAMESPACE}"
 
@@ -188,9 +197,14 @@ jobs:
     if: always() && inputs.CANARY_DISABLED != 'true' && (needs.canary_verify.result == 'failure' || needs.canary_deploy.result == 'failure')
     steps:
     - uses: actions/checkout@v4
-    - *id001
+    - name: Configurar kubeconfig
+      run: |
+        umask 077
+        mkdir -p ~/.kube
+        echo "$KUBE_CONFIG" | base64 -d > ~/.kube/config
     - name: canary rollback
       run: |
+        # shellcheck disable=SC2086
         echo "🔙 Rollback: eliminando canary..."
         kubectl delete deployment ${REPO_NAME}-canary -n "${K8S_NAMESPACE}" --ignore-not-found=true
         echo "✅ Canary eliminado. Tráfico 100% en versión estable."

@@ -44,6 +44,7 @@ jobs:
       - name: Detect Language
         id: detect
         run: |
+          # shellcheck disable=SC2086
           echo "repo_lc=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
           if [ -f "pom.xml" ]; then
             echo "language=java" >> $GITHUB_OUTPUT

@@ -103,7 +103,7 @@ jobs:
           if [ -n "$INPUT_SERVICES" ]; then
             SERVICES_FOUND="$INPUT_SERVICES"
           else
-            SERVICES_FOUND=$(find . -maxdepth 3 -type f \( -name "Dockerfile" -o -name "Dockerfile.*" -o -name "*.dockerfile" \) ! -path "*/.git/*" 2>/dev/null | xargs -r -n 1 dirname 2>/dev/null | sed 's|^\./||' | sed 's|^\.$|root|' | sort -u)
+            SERVICES_FOUND=$(find . -maxdepth 3 -type f \( -name "Dockerfile" -o -name "Dockerfile.*" -o -name "*.dockerfile" \) ! -path "*/.git/*" -print0 2>/dev/null | xargs -r -0 -n 1 dirname 2>/dev/null | sed 's|^\./||' | sed 's|^\.$|root|' | sort -u)
           fi
 
           if [ -n "$SERVICES_FOUND" ]; then
@@ -236,6 +236,7 @@ jobs:
         id: release_notes
         shell: bash
         run: |
+          # shellcheck disable=SC2129
           TAG_NAME="${GITHUB_REF_NAME}"
           RELEASE_TITLE="Release ${TAG_NAME}"
           NOTES_FILE="RELEASE_CHANGELOG.md"

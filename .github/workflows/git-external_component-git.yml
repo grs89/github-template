@@ -14,6 +14,7 @@ jobs:
         name: ${{ inputs.RELEASE_ARTIFACT }}
     - name: component delivery
       run: |
+        # shellcheck disable=SC2129
         git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
         git config --global user.name "github-actions[bot]"
         if [ -n "$DEPLOY_KEY" ]; then

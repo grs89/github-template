@@ -17,6 +17,7 @@ def _git(cwd, *args):
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("CI_PROJECT_DIR", str(tmp_path))
+    monkeypatch.setenv("GITHUB_WORKSPACE", str(tmp_path))
     _git(tmp_path, "init", "-q", "-b", "main")
     for i, tag in ((1, "v1"), (2, "v2")):
         (tmp_path / f"f{i}.txt").write_text(str(i))
